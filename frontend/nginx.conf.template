@@ -16,7 +16,7 @@ server {
     location /api/ {
         proxy_pass ${BACKEND_URL};
         proxy_ssl_server_name on;
-        proxy_set_header Host $host;
+        proxy_set_header Host ${BACKEND_HOST_HEADER};
         # Se SOBRESCRIBE (no se acumula) con la IP real de la conexión: así nadie puede inventarse otra IP
         # en esta cabecera para saltarse el límite de intentos de inicio de sesión.
         proxy_set_header X-Forwarded-For $remote_addr;
