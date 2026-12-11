@@ -1,4 +1,6 @@
-# Sirve la web (SPA) y reenvía /api al backend. Pensado para correr detrás de docker-compose.prod.yml.
+# Sirve la web (SPA) y reenvía /api al backend. BACKEND_URL se sustituye al arrancar el contenedor
+# (envsubst de la imagen oficial de nginx) con la URL del servicio backend (Docker Compose: red interna;
+# Render u otro host sin red privada: la URL pública del backend).
 server {
     listen 80;
     server_name _;
@@ -12,7 +14,8 @@ server {
     # --- API ---
     # La API pone sus propias cabeceras de seguridad (FastAPI), por eso aquí no se repiten.
     location /api/ {
-        proxy_pass http://backend:8000;
+        proxy_pass ${BACKEND_URL};
+        proxy_ssl_server_name on;
         proxy_set_header Host $host;
         # Se SOBRESCRIBE (no se acumula) con la IP real de la conexión: así nadie puede inventarse otra IP
         # en esta cabecera para saltarse el límite de intentos de inicio de sesión.

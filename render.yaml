@@ -1,0 +1,39 @@
+databases:
+  - name: plata-clara-db
+    databaseName: plata_clara
+    plan: free
+
+services:
+  - type: web
+    name: plata-clara-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plata-clara-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: TIMEZONE
+        value: America/Bogota
+      - key: UPLOAD_DIR
+        value: /data/uploads
+
+  - type: web
+    name: plata-clara
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile.prod
+    dockerContext: ./frontend
+    plan: free
+    envVars:
+      - key: BACKEND_HOSTNAME
+        fromService:
+          type: web
+          name: plata-clara-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
